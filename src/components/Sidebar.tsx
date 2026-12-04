@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Project } from '../types';
 import { timeAgo } from '../lib/format';
 import { Logo, Icon } from './Icons';
@@ -13,6 +14,7 @@ interface SidebarProps {
   onNew: () => void;
   onDelete: (id: string) => void;
   onSettings: () => void;
+  onPalette: () => void;
 }
 
 export default function Sidebar({
@@ -26,8 +28,14 @@ export default function Sidebar({
   onNew,
   onDelete,
   onSettings,
+  onPalette,
 }: SidebarProps) {
+  const [query, setQuery] = useState('');
   const sorted = [...projects].sort((a, b) => b.updatedAt - a.updatedAt);
+  const needle = query.trim().toLowerCase();
+  const filtered = needle
+    ? sorted.filter((project) => (project.name || 'Untitled project').toLowerCase().includes(needle))
+    : sorted;
 
   return (
     <>
@@ -46,18 +54,40 @@ export default function Sidebar({
           </button>
         </div>
 
-        <button className="new-project" onClick={onNew}>
+        <button className="rail-command" onClick={onPalette} type="button">
+          <Icon name="search" size={15} />
+          <span>Search &amp; commands</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button className="new-project" onClick={onNew} type="button">
           <Icon name="plus" size={16} />
           New project
         </button>
 
         <div className="rail-label">
           <span>Projects</span>
-          <span className="rail-count">{projects.length}</span>
+          <span className="rail-count">{needle ? filtered.length + '/' + projects.length : projects.length}</span>
         </div>
 
-        <nav className="project-list">
-          {sorted.map((project) => {
+        <div className="rail-search">
+          <Icon name="search" size={14} />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find a project…"
+            aria-label="Search projects"
+            spellCheck={false}
+          />
+          {query && (
+            <button onClick={() => setQuery('')} aria-label="Clear project search" type="button">
+              <Icon name="close" size={12} />
+            </button>
+          )}
+        </div>
+
+        <nav className="project-list" aria-label="Projects">
+          {filtered.map((project) => {
             const fileCount = Object.keys(project.files).length;
             return (
               <div
@@ -89,6 +119,12 @@ export default function Sidebar({
               </div>
             );
           })}
+          {filtered.length === 0 && (
+            <div className="rail-empty">
+              <Icon name="search" size={17} />
+              <span>No project matches “{query.trim()}”.</span>
+            </div>
+          )}
         </nav>
 
         <div className="rail-foot">

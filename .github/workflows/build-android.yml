@@ -7,10 +7,28 @@ on:
       - main
     tags:
       - 'v*'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'vite.config.ts'
+      - 'capacitor.config.ts'
+      - 'scripts/**'
+      - '.github/workflows/build-android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +55,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Build web bundle
+      - name: Typecheck and build web bundle
         run: npm run build
 
       - name: Add Android platform
@@ -58,9 +76,37 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Collect versioned APK
+        id: apk
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release/CodeFly-AI-${VERSION}-debug.apk"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "path=release/CodeFly-AI-${VERSION}-debug.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: codefly-android-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: release/*.apk
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish rolling Android release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: CodeFly AI · Android (latest)
+          body: |
+            Rolling debug APK built from `${{ github.sha }}` on `${{ github.ref_name }}`.
+
+            Install it on an Android device with **Install unknown apps** enabled.
+            Version: `${{ steps.apk.outputs.version }}`
+
+            This release is refreshed on every push to `main` and every `v*` tag.
+          files: release/*.apk
+          fail_on_unmatched_files: true
+          make_latest: 'true'
+          token: ${{ secrets.GITHUB_TOKEN }}

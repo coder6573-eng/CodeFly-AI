@@ -4,8 +4,9 @@ import { html } from '@codemirror/lang-html';
 import { css } from '@codemirror/lang-css';
 import { javascript } from '@codemirror/lang-javascript';
 import { EditorView } from '@codemirror/view';
+import type { Theme } from '../types';
 
-const cmTheme = EditorView.theme(
+const darkTheme = EditorView.theme(
   {
     '&': {
       backgroundColor: 'transparent',
@@ -46,6 +47,49 @@ const cmTheme = EditorView.theme(
   { dark: true },
 );
 
+const lightTheme = EditorView.theme(
+  {
+    '&': {
+      backgroundColor: 'transparent',
+      color: '#2a2340',
+      fontSize: '13px',
+      height: '100%',
+    },
+    '.cm-scroller': {
+      fontFamily:
+        'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
+      lineHeight: '1.65',
+    },
+    '.cm-content': { padding: '14px 0', caretColor: '#5b4de0' },
+    '.cm-gutters': {
+      backgroundColor: 'transparent',
+      color: '#a79fbb',
+      border: 'none',
+      paddingRight: '6px',
+    },
+    '.cm-activeLine': { backgroundColor: 'rgba(109,94,252,.07)' },
+    '.cm-activeLineGutter': { backgroundColor: 'transparent', color: '#5b4de0' },
+    '.cm-selectionBackground, .cm-content ::selection': { backgroundColor: 'rgba(109,94,252,.2)' },
+    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#5b4de0' },
+    '.cm-foldPlaceholder': {
+      backgroundColor: 'rgba(43,35,64,.07)',
+      border: 'none',
+      color: '#6b6380',
+    },
+    '.cm-tooltip': {
+      backgroundColor: '#fffdfa',
+      border: '1px solid rgba(43,35,64,.14)',
+      borderRadius: '8px',
+      color: '#2a2340',
+    },
+    '.cm-tooltip-autocomplete > ul > li[aria-selected]': {
+      backgroundColor: 'rgba(109,94,252,.14)',
+      color: '#2a2340',
+    },
+  },
+  { dark: false },
+);
+
 function languageFor(path: string) {
   const lower = path.toLowerCase();
   if (lower.endsWith('.html') || lower.endsWith('.htm')) return html();
@@ -62,10 +106,12 @@ export default function CodeEditor({
   path,
   value,
   onChange,
+  theme,
 }: {
   path: string;
   value: string;
   onChange: (value: string) => void;
+  theme: Theme;
 }) {
   const extensions = useMemo(() => [languageFor(path)], [path]);
 
@@ -74,7 +120,7 @@ export default function CodeEditor({
       className="code-mirror"
       value={value}
       height="100%"
-      theme={cmTheme}
+      theme={theme === 'light' ? lightTheme : darkTheme}
       extensions={extensions}
       onChange={onChange}
       basicSetup={{

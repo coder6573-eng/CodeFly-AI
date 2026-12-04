@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { AppSettings, ModelInfo, RouteId } from '../types';
+import type { AppSettings, ModelInfo, RouteId, Theme } from '../types';
 import { ROUTES, getRoute } from '../agent/routes';
 import { Icon, Spinner } from './Icons';
 
@@ -10,11 +10,13 @@ interface SettingsModalProps {
   models: ModelInfo[];
   loadingModels: boolean;
   settings: AppSettings;
+  theme: Theme;
   onClose: () => void;
   onRoute: (id: RouteId) => void;
   onModel: (id: string | null) => void;
   onRefreshModels: () => void;
   onSettings: (settings: AppSettings) => void;
+  onTheme: (theme: Theme) => void;
 }
 
 export default function SettingsModal({
@@ -24,11 +26,13 @@ export default function SettingsModal({
   models,
   loadingModels,
   settings,
+  theme,
   onClose,
   onRoute,
   onModel,
   onRefreshModels,
   onSettings,
+  onTheme,
 }: SettingsModalProps) {
   const route = getRoute(routeId);
 
@@ -69,6 +73,51 @@ export default function SettingsModal({
         </header>
 
         <div className="modal-body">
+          <section className="settings-section">
+            <div className="settings-title">
+              <span>Appearance</span>
+              <span className="settings-value">{theme === 'dark' ? 'Midnight' : 'Daylight'}</span>
+            </div>
+            <div className="theme-grid">
+              <button
+                className={'theme-card' + (theme === 'dark' ? ' active' : '')}
+                onClick={() => onTheme('dark')}
+                aria-pressed={theme === 'dark'}
+                type="button"
+              >
+                <span className="theme-swatch midnight" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="theme-card-copy">
+                  <strong>Midnight</strong>
+                  <span>Deep indigo with neon accents</span>
+                </span>
+                {theme === 'dark' && <Icon name="check" size={14} />}
+              </button>
+              <button
+                className={'theme-card' + (theme === 'light' ? ' active' : '')}
+                onClick={() => onTheme('light')}
+                aria-pressed={theme === 'light'}
+                type="button"
+              >
+                <span className="theme-swatch daylight" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="theme-card-copy">
+                  <strong>Daylight</strong>
+                  <span>Soft lavender with crisp contrast</span>
+                </span>
+                {theme === 'light' && <Icon name="check" size={14} />}
+              </button>
+            </div>
+          </section>
+
           <section className="settings-section">
             <div className="settings-title">
               <span>AI route</span>

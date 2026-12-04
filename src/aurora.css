@@ -1,0 +1,436 @@
+/* ============================================================================
+   CodeFly AI · v1.1 Aurora Console
+   Additive visual layer over styles.css. Loaded last so it can refine the
+   existing dark shell and supply the complete daylight palette.
+   ========================================================================== */
+
+:root {
+  --aurora-body-bg:
+    radial-gradient(1100px 700px at 8% -12%, rgba(109, 94, 252, 0.2), transparent 62%),
+    radial-gradient(900px 600px at 100% 0%, rgba(34, 211, 238, 0.08), transparent 56%),
+    linear-gradient(180deg, #080910 0%, #06070c 55%, #080a11 100%);
+  --aurora-rail: linear-gradient(180deg, rgba(14, 17, 29, 0.96), rgba(7, 8, 14, 0.98));
+  --aurora-topbar: rgba(7, 9, 16, 0.72);
+  --aurora-chatpane: linear-gradient(180deg, rgba(15, 18, 30, 0.66), rgba(7, 8, 14, 0.8));
+  --aurora-chathead: rgba(10, 12, 20, 0.28);
+  --aurora-composer: rgba(7, 9, 15, 0.76);
+  --aurora-workbar: rgba(9, 11, 18, 0.5);
+  --aurora-preview: radial-gradient(800px 400px at 50% -20%, rgba(109, 94, 252, 0.1), transparent 70%), #06070c;
+  --aurora-editor: #090b11;
+  --aurora-subpanel: rgba(10, 12, 19, 0.48);
+  --aurora-modal: linear-gradient(180deg, #111524, #0b0d15);
+  --aurora-toast: rgba(16, 20, 32, 0.95);
+  --aurora-input: rgba(255, 255, 255, 0.035);
+  --aurora-kbd: rgba(255, 255, 255, 0.055);
+  --aurora-hover: rgba(255, 255, 255, 0.05);
+  --aurora-active: rgba(109, 94, 252, 0.14);
+  --aurora-shadow: rgba(0, 0, 0, 0.55);
+  --aurora-frame-shadow: 0 26px 70px rgba(0, 0, 0, 0.5);
+  --aurora-palette: linear-gradient(180deg, rgba(21, 25, 40, 0.99), rgba(10, 12, 21, 0.99));
+  --aurora-backdrop: rgba(3, 4, 9, 0.66);
+  --aurora-text: #eef1fb;
+  --aurora-muted: #98a0b8;
+  --aurora-faint: #667089;
+  --aurora-line: rgba(255, 255, 255, 0.08);
+  --aurora-line-strong: rgba(255, 255, 255, 0.14);
+  --aurora-glow: rgba(109, 94, 252, 0.32);
+}
+
+[data-theme='light'] {
+  --bg: #f5f2fb;
+  --bg-soft: #efeaf9;
+  --panel: #fbf9ff;
+  --panel-2: #f6f2fe;
+  --panel-3: #eee8fb;
+  --line: rgba(36, 26, 74, 0.09);
+  --line-strong: rgba(36, 26, 74, 0.16);
+  --text: #241f35;
+  --muted: #645d78;
+  --faint: #8d85a1;
+  --accent-2: #5b4de0;
+  color-scheme: light;
+
+  --aurora-body-bg:
+    radial-gradient(1000px 650px at 0% -10%, rgba(109, 94, 252, 0.18), transparent 60%),
+    radial-gradient(850px 560px at 100% 0%, rgba(34, 211, 238, 0.12), transparent 56%),
+    linear-gradient(180deg, #faf8ff 0%, #f3eefc 55%, #efe9f9 100%);
+  --aurora-rail: linear-gradient(180deg, rgba(252, 250, 255, 0.98), rgba(242, 237, 253, 0.99));
+  --aurora-topbar: rgba(252, 250, 255, 0.8);
+  --aurora-chatpane: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(246, 242, 253, 0.92));
+  --aurora-chathead: rgba(255, 255, 255, 0.48);
+  --aurora-composer: rgba(250, 247, 255, 0.86);
+  --aurora-workbar: rgba(255, 255, 255, 0.58);
+  --aurora-preview: radial-gradient(800px 400px at 50% -20%, rgba(109, 94, 252, 0.12), transparent 70%), #f0ebfa;
+  --aurora-editor: #fbf9ff;
+  --aurora-subpanel: rgba(255, 255, 255, 0.58);
+  --aurora-modal: linear-gradient(180deg, #fffdfa, #f7f3ff);
+  --aurora-toast: rgba(255, 253, 255, 0.97);
+  --aurora-input: rgba(255, 255, 255, 0.72);
+  --aurora-kbd: rgba(36, 26, 74, 0.06);
+  --aurora-hover: rgba(109, 94, 252, 0.06);
+  --aurora-active: rgba(109, 94, 252, 0.11);
+  --aurora-shadow: rgba(53, 38, 99, 0.2);
+  --aurora-frame-shadow: 0 26px 70px rgba(53, 38, 99, 0.18);
+  --aurora-palette: linear-gradient(180deg, rgba(255, 253, 255, 0.99), rgba(250, 247, 255, 0.99));
+  --aurora-backdrop: rgba(36, 26, 74, 0.24);
+  --aurora-text: #241f35;
+  --aurora-muted: #645d78;
+  --aurora-faint: #8d85a1;
+  --aurora-line: rgba(36, 26, 74, 0.09);
+  --aurora-line-strong: rgba(36, 26, 74, 0.16);
+  --aurora-glow: rgba(109, 94, 252, 0.22);
+}
+
+/* ------------------------------------------------------------------ shell */
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--aurora-body-bg);
+  background-attachment: fixed;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.app {
+  isolation: isolate;
+}
+
+::selection {
+  background: rgba(109, 94, 252, 0.38);
+  color: #fff;
+}
+
+[data-theme='light'] ::selection {
+  background: rgba(109, 94, 252, 0.22);
+  color: var(--text);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 123, 255, 0.18);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 123, 255, 0.34);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid rgba(139, 123, 255, 0.65);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------- rail */
+
+.rail {
+  position: relative;
+  background: var(--aurora-rail);
+  backdrop-filter: blur(20px) saturate(1.15);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.025);
+}
+
+.rail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(220px 160px at 18% 0%, rgba(109, 94, 252, 0.16), transparent 72%);
+}
+
+.rail::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(139, 123, 255, 0.42),
+    rgba(139, 123, 255, 0.04) 32%,
+    transparent 65%,
+    rgba(34, 211, 238, 0.18)
+  );
+}
+
+.rail > * {
+  position: relative;
+  z-index: 1;
+}
+
+.brand-name {
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  letter-spacing: 0.01em;
+}
+
+[data-theme='light'] .brand-sub {
+  color: var(--faint);
+}
+
+.rail-command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--aurora-line);
+  background: var(--aurora-input);
+  color: var(--aurora-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
+}
+
+.rail-command:hover {
+  color: var(--aurora-text);
+  border-color: rgba(109, 94, 252, 0.4);
+  background: rgba(109, 94, 252, 0.09);
+  transform: translateY(-1px);
+}
+
+.rail-command svg {
+  color: #8b7bff;
+  flex: none;
+}
+
+.rail-command kbd {
+  margin-left: auto;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--aurora-line);
+  background: var(--aurora-kbd);
+  color: var(--aurora-faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.1;
+}
+
+.rail-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 33px;
+  margin: 2px 0 3px;
+  padding: 0 9px;
+  border: 1px solid var(--aurora-line);
+  border-radius: 9px;
+  background: var(--aurora-input);
+  color: var(--aurora-faint);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.rail-search:focus-within {
+  border-color: rgba(109, 94, 252, 0.42);
+  background: var(--aurora-hover);
+}
+
+.rail-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--aurora-text);
+  font-size: 11.5px;
+}
+
+.rail-search input::placeholder {
+  color: var(--aurora-faint);
+}
+
+.rail-search button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--aurora-kbd);
+  color: var(--aurora-muted);
+}
+
+.rail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 22px 10px;
+  text-align: center;
+  color: var(--aurora-faint);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.rail-empty svg {
+  opacity: 0.7;
+}
+
+[data-theme='light'] .new-project {
+  color: #4f43c8;
+  background: rgba(109, 94, 252, 0.09);
+  border-color: rgba(109, 94, 252, 0.34);
+}
+
+[data-theme='light'] .new-project:hover {
+  background: rgba(109, 94, 252, 0.14);
+}
+
+.project-name {
+  font-weight: 550;
+}
+
+.project-row:hover {
+  background: var(--aurora-hover);
+}
+
+.project-row.active {
+  background: var(--aurora-active);
+  border-color: rgba(109, 94, 252, 0.2);
+}
+
+[data-theme='light'] .project-row.active {
+  border-color: rgba(109, 94, 252, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+.rail-chip {
+  background: var(--aurora-input);
+}
+
+.rail-chip:hover {
+  border-color: rgba(109, 94, 252, 0.35);
+  color: var(--aurora-text);
+}
+
+.rail-note {
+  letter-spacing: 0.01em;
+}
+
+[data-theme='light'] .rail-backdrop {
+  background: rgba(36, 26, 74, 0.3);
+}
+
+/* ----------------------------------------------------------------- topbar */
+
+.topbar {
+  background: var(--aurora-topbar);
+  backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.018);
+}
+
+[data-theme='light'] .topbar {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 30px rgba(53, 38, 99, 0.04);
+}
+
+.cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 9px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--aurora-line-strong);
+  background: var(--aurora-input);
+  color: var(--aurora-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
+}
+
+.cmd-btn:hover {
+  color: var(--aurora-text);
+  border-color: rgba(109, 94, 252, 0.45);
+  background: rgba(109, 94, 252, 0.09);
+  transform: translateY(-1px);
+}
+
+.cmd-btn svg {
+  color: #8b7bff;
+  flex: none;
+}
+
+.cmd-btn kbd {
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--aurora-line);
+  background: var(--aurora-kbd);
+  color: var(--aurora-faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.1;
+}
+
+.theme-toggle {
+  border: 1px solid var(--aurora-line);
+  background: var(--aurora-input);
+  color: var(--aurora-muted);
+}
+
+.theme-toggle:hover {
+  color: #f5b759;
+  border-color: rgba(245, 183, 89, 0.38);
+  background: rgba(245, 183, 89, 0.08);
+}
+
+[data-theme='light'] .theme-toggle:hover {
+  color: #5b4de0;
+  border-color: rgba(109, 94, 252, 0.38);
+  background: rgba(109, 94, 252, 0.08);
+}
+
+.route-pill {
+  background: var(--aurora-input);
+}
+
+.route-pill:hover {
+  border-color: rgba(109, 94, 252, 0.35);
+  color: var(--aurora-text);
+}
+
+[data-theme='light'] .route-pill {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.ghost-btn {
+  background: var(--aurora-input);
+}
+
+.ghost-btn:hover {
+  color: var(--aurora-text);
+  border-color: var(--aurora-line-strong);
+  background: var(--aurora-hover);
+}
+
+.icon-btn:hover {
+  color: var(--aurora-text);
+  background: var(--aurora-hover);
+}
+
+.project-title:hover,
+.project-title:focus {
+  background: var(--aurora-hover);
+}

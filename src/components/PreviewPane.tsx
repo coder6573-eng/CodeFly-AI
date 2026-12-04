@@ -9,7 +9,7 @@ interface PreviewPaneProps {
 
 export default function PreviewPane({ files, entry }: PreviewPaneProps) {
   const [nonce, setNonce] = useState(0);
-  const [device, setDevice] = useState<'desktop' | 'phone'>('desktop');
+  const [device, setDevice] = useState<'desktop' | 'tablet' | 'phone'>('desktop');
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(true);
   const [errors, setErrors] = useState<string[]>([]);
@@ -58,15 +58,25 @@ export default function PreviewPane({ files, entry }: PreviewPaneProps) {
               className={device === 'desktop' ? 'active' : ''}
               onClick={() => setDevice('desktop')}
               title="Desktop width"
+              aria-pressed={device === 'desktop'}
             >
-              <Icon name="layers" size={14} />
+              <Icon name="monitor" size={14} />
+            </button>
+            <button
+              className={device === 'tablet' ? 'active' : ''}
+              onClick={() => setDevice('tablet')}
+              title="Tablet width"
+              aria-pressed={device === 'tablet'}
+            >
+              <Icon name="tablet" size={14} />
             </button>
             <button
               className={device === 'phone' ? 'active' : ''}
               onClick={() => setDevice('phone')}
               title="Phone width"
+              aria-pressed={device === 'phone'}
             >
-              <Icon name="code" size={14} />
+              <Icon name="phone" size={14} />
             </button>
           </div>
           <button className="icon-btn" onClick={refresh} title="Reload preview" aria-label="Reload preview">

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { Project } from '../types';
+import type { Project, Theme } from '../types';
 import { formatBytes, lineCount } from '../lib/format';
 import { Icon, Spinner } from './Icons';
 import FileTree from './FileTree';
@@ -20,6 +20,7 @@ interface WorkbenchProps {
   onDeleteFile: (path: string) => void;
   onRenameFile: (path: string) => void;
   onDownload: () => void;
+  theme: Theme;
 }
 
 export default function Workbench({
@@ -33,6 +34,7 @@ export default function Workbench({
   onDeleteFile,
   onRenameFile,
   onDownload,
+  theme,
 }: WorkbenchProps) {
   const fileCount = Object.keys(project.files).length;
   const totalBytes = Object.values(project.files).reduce(
@@ -112,6 +114,7 @@ export default function Workbench({
                         path={activeFile}
                         value={activeValue}
                         onChange={(value) => onChangeFile(activeFile, value)}
+                        theme={theme}
                       />
                     </Suspense>
                   </div>

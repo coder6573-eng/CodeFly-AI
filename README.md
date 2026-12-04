@@ -6,12 +6,24 @@ Built with React + TypeScript + Vite, wrapped with Capacitor for Android and Ele
 
 ---
 
+## v1.1 · Aurora Console
+
+The studio got a full interface refresh:
+
+- **Command palette** — press `Ctrl/Cmd+K` for fuzzy navigation across views, export, themes and settings.
+- **Midnight & Daylight** — a complete light palette alongside the original midnight theme. The choice is remembered and applied before first paint.
+- **Project search** — filter the sidebar instantly, with a live match count and a proper empty state.
+- **Three preview widths** — desktop, tablet and phone frames without leaving the workbench.
+- **Aurora chrome** — layered gradients, glass surfaces, refreshed empty states, buttons and settings cards, with reduced-motion support.
+
+---
+
 ## Downloads
 
-Ready-to-run builds are produced by GitHub Actions on every push to `main` (and on `v*` tags):
+Ready-to-run builds are produced by GitHub Actions on every push to `main` and on `v*` tags.
 
+- **Android** — [**download the latest debug APK**](https://github.com/coder6573-eng/CodeFly-AI/releases/tag/android-latest). The rolling release is refreshed on every build; the `codefly-android-apk` artifact is also attached to each [Build Android APK run](https://github.com/coder6573-eng/CodeFly-AI/actions/workflows/build-android.yml).
 - **Windows** — installer + portable EXE: grab the `codefly-windows` artifact from the latest [Build Windows EXE run](https://github.com/coder6573-eng/CodeFly-AI/actions/workflows/build-windows.yml).
-- **Android** — sideloadable debug APK: grab the `codefly-android-apk` artifact from the latest [Build Android APK run](https://github.com/coder6573-eng/CodeFly-AI/actions/workflows/build-android.yml).
 
 ---
 
@@ -87,6 +99,8 @@ Route metadata lives in `src/agent/routes.ts`. Model lists are fetched at runtim
 - The preview builds a **single self-contained HTML document** from the project: stylesheets and scripts are inlined, images/fonts become data URLs, and runtime errors are reported back to the IDE banner.
 - Export any project as a `.zip` with the original file paths.
 - The editor is CodeMirror with HTML/CSS/JS/TS highlighting; manual edits are first-class and feed straight back into the preview.
+- Preview the same document at desktop, tablet and phone widths, then open it in a real tab when you need more room.
+- Keyboard shortcuts: `Ctrl/Cmd+K` command palette, `Enter` send, `Shift+Enter` newline, `Esc` close dialogs.
 
 ---
 
@@ -106,9 +120,10 @@ src/
     projects.ts      persistence and project helpers
     settings.ts      run limits and temperature
     download.ts      zip export
-  components/        chat, workbench, file tree, editor, preview, settings
+  components/        chat, workbench, file tree, editor, preview, settings, command palette
   App.tsx            orchestration and state
-  styles.css         responsive dark UI
+  styles.css         responsive base shell
+  aurora.css         midnight/daylight themes, palette and refreshed chrome
 electron/            sandboxed desktop shell with a network allowlist
 scripts/
   generate-icons.mjs dependency-free brand asset renderer used by CI
@@ -133,7 +148,7 @@ npm run android:sync
 npm run android:open
 ```
 
-CI (`.github/workflows/ci.yml`) runs typecheck + build on every push and pull request. The Android APK and Windows installer are built on every push to `main` and on `v*` tags; both workflows generate the brand assets with `scripts/generate-icons.mjs` before packaging.
+CI (`.github/workflows/ci.yml`) runs typecheck + build on every push and pull request. The Android workflow also runs on pull requests that touch the app, and builds a versioned debug APK on every push to `main` and on `v*` tags. Non-PR builds publish the APK to the rolling [`android-latest` release](https://github.com/coder6573-eng/CodeFly-AI/releases/tag/android-latest). Both packaging workflows generate the brand assets with `scripts/generate-icons.mjs` before building.
 
 ---
 

@@ -22,6 +22,8 @@ export interface ModelInfo {
   tools?: boolean;
 }
 
+export type Theme = 'dark' | 'light';
+
 export type RouteId =
   | 'kilo-auto'
   | 'kilo-free'

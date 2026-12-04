@@ -6,6 +6,7 @@ import type {
   Project,
   RouteId,
   RunStep,
+  Theme,
 } from './types';
 import { getRoute } from './agent/routes';
 import { AgentStoppedError, runAgent } from './agent/engine';
@@ -26,6 +27,7 @@ import Sidebar from './components/Sidebar';
 import ChatPanel from './components/ChatPanel';
 import Workbench, { type WorkbenchTab } from './components/Workbench';
 import SettingsModal from './components/SettingsModal';
+import CommandPalette, { type PaletteAction } from './components/CommandPalette';
 import { Icon, Logo, Spinner } from './components/Icons';
 
 type MobileView = 'chat' | 'work';
@@ -34,6 +36,18 @@ interface FilePrompt {
   mode: 'new' | 'rename';
   path?: string;
   value: string;
+}
+
+const THEME_KEY = 'codefly.theme.v1';
+
+function loadTheme(): Theme {
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === 'dark' || stored === 'light') return stored;
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
 }
 
 function bootstrap(): { projects: Project[]; activeId: string; settings: AppSettings } {
@@ -55,6 +69,8 @@ export default function App() {
   const [mobileView, setMobileView] = useState<MobileView>('chat');
   const [mobileRail, setMobileRail] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>(loadTheme);
   const [filePrompt, setFilePrompt] = useState<FilePrompt | null>(null);
   const [fileError, setFileError] = useState('');
 
@@ -92,6 +108,28 @@ export default function App() {
   useEffect(() => {
     saveSettings(settings);
   }, [settings]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* storage may be unavailable */
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f5f3fb' : '#08090d');
+  }, [theme]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((value) => !value);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -256,6 +294,10 @@ export default function App() {
     setActivity('Stopping…');
   };
 
+  const toggleTheme = () => {
+    setTheme((value) => (value === 'dark' ? 'light' : 'dark'));
+  };
+
   const handleRoute = (id: RouteId) => {
     patchProject(project.id, (current) => ({ ...current, routeId: id, model: null }));
     setModels([]);
@@ -384,6 +426,76 @@ export default function App() {
     }
   };
 
+  const paletteActions: PaletteAction[] = [
+    {
+      id: 'new-project',
+      label: 'New project',
+      hint: 'Start a blank workspace',
+      icon: 'plus',
+      keywords: 'create blank',
+      run: handleNewProject,
+    },
+    {
+      id: 'chat',
+      label: 'Open chat',
+      hint: 'Describe a change or a new app',
+      icon: 'chat',
+      keywords: 'agent conversation',
+      run: () => {
+        setMobileView('chat');
+        setMobileRail(false);
+      },
+    },
+    {
+      id: 'preview',
+      label: 'Open preview',
+      hint: 'Run the generated app',
+      icon: 'eye',
+      keywords: 'run app browser',
+      run: () => {
+        setTab('preview');
+        setMobileView('work');
+        setMobileRail(false);
+      },
+    },
+    {
+      id: 'files',
+      label: 'Open files',
+      hint: 'Browse and edit the workspace',
+      icon: 'code',
+      keywords: 'editor source',
+      run: () => {
+        setTab('files');
+        setMobileView('work');
+        setMobileRail(false);
+      },
+    },
+    {
+      id: 'export',
+      label: 'Export project as zip',
+      hint: 'Download every file',
+      icon: 'download',
+      keywords: 'download save zip',
+      run: () => void handleDownload(),
+    },
+    {
+      id: 'theme',
+      label: theme === 'dark' ? 'Switch to daylight theme' : 'Switch to midnight theme',
+      hint: 'Toggle the studio appearance',
+      icon: theme === 'dark' ? 'sun' : 'moon',
+      keywords: 'appearance light dark mode',
+      run: toggleTheme,
+    },
+    {
+      id: 'settings',
+      label: 'Open settings',
+      hint: 'Routes, models and run limits',
+      icon: 'settings',
+      keywords: 'preferences model route',
+      run: () => setSettingsOpen(true),
+    },
+  ];
+
   const runtime =
     typeof window !== 'undefined' && window.codefly?.runtime === 'electron' ? 'desktop' : 'web';
 
@@ -400,6 +512,7 @@ export default function App() {
         onNew={handleNewProject}
         onDelete={handleDeleteProject}
         onSettings={() => setSettingsOpen(true)}
+        onPalette={() => setPaletteOpen(true)}
       />
 
       <main className="main">
@@ -436,10 +549,28 @@ export default function App() {
           </div>
 
           <div className="topbar-actions">
+            <button
+              className="cmd-btn"
+              onClick={() => setPaletteOpen(true)}
+              title="Command menu (Ctrl/Cmd+K)"
+              aria-keyshortcuts="Control+K Meta+K"
+            >
+              <Icon name="sparkles" size={14} />
+              <span className="cmd-btn-label">Commands</span>
+              <kbd>⌘K</kbd>
+            </button>
             <button className="route-pill" onClick={() => setSettingsOpen(true)} title="Change AI route">
               <span className="live-dot" />
               <span className="route-pill-label">{route.label}</span>
               <Icon name="chevronDown" size={13} />
+            </button>
+            <button
+              className="icon-btn theme-toggle"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Switch to daylight theme' : 'Switch to midnight theme'}
+              aria-label={theme === 'dark' ? 'Switch to daylight theme' : 'Switch to midnight theme'}
+            >
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
             </button>
             <button className="ghost-btn topbar-export" onClick={handleDownload}>
               <Icon name="download" size={14} />
@@ -479,6 +610,7 @@ export default function App() {
               onDeleteFile={handleDeleteFile}
               onRenameFile={openRenameFile}
               onDownload={handleDownload}
+              theme={theme}
             />
           </div>
         </div>
@@ -511,6 +643,13 @@ export default function App() {
         </nav>
       </main>
 
+      <CommandPalette
+        open={paletteOpen}
+        theme={theme}
+        actions={paletteActions}
+        onClose={() => setPaletteOpen(false)}
+      />
+
       <SettingsModal
         open={settingsOpen}
         routeId={project.routeId}
@@ -518,11 +657,13 @@ export default function App() {
         models={models}
         loadingModels={loadingModels}
         settings={settings}
+        theme={theme}
         onClose={() => setSettingsOpen(false)}
         onRoute={handleRoute}
         onModel={handleModel}
         onRefreshModels={() => void refreshModels()}
         onSettings={setSettings}
+        onTheme={setTheme}
       />
 
       {filePrompt && (

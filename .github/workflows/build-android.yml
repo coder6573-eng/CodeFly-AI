@@ -61,6 +61,28 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Add Maven mirrors
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('android/build.gradle')
+          source = path.read_text()
+          mirror = (
+              "        maven { url 'https://maven.aliyun.com/repository/google' }\n"
+              "        maven { url 'https://maven.aliyun.com/repository/public' }\n"
+          )
+          if 'maven.aliyun.com' not in source:
+              source = source.replace('        google()', mirror + '        google()')
+              path.write_text(source)
+          PY
+
+      - name: Check Maven connectivity
+        run: |
+          curl -sS -o /dev/null -w 'aliyun-google %{http_code}\n' --max-time 20 https://maven.aliyun.com/repository/google/com/android/tools/build/gradle/8.7.2/gradle-8.7.2.pom || true
+          curl -sS -o /dev/null -w 'aliyun-central %{http_code}\n' --max-time 20 https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.20/kotlin-stdlib-jdk8-1.9.20.pom || true
+
+
       - name: Generate brand assets
         run: node scripts/generate-icons.mjs
 
@@ -74,7 +96,14 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon; then
+              exit 0
+            fi
+            echo "Gradle attempt $attempt failed; retrying in 20s"
+            sleep 20
+          done
+          exit 1
 
       - name: Collect versioned APK
         id: apk
@@ -98,6 +127,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
+          target_commitish: ${{ github.sha }}
           name: CodeFly AI · Android (latest)
           body: |
             Rolling debug APK built from `${{ github.sha }}` on `${{ github.ref_name }}`.
